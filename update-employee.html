@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Update Employee</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .btn {
+      padding: 10px 15px;
+      margin: 10px 5px 0 0;
+      border: none;
+      background-color: #007BFF;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Update Employee</h2>
+    <input type="text" id="empId" placeholder="Enter Employee ID" />
+    <button class="btn" onclick="loadEmployee()">Load Employee</button>
+
+    <div id="formSection" style="display:none; margin-top:20px;">
+      <input type="text" id="name" placeholder="Name" />
+      <input type="email" id="email" placeholder="Email" />
+      <input type="number" id="mobileNo" placeholder="Mobile No" />
+      <input type="text" id="city" placeholder="City" />
+      <input type="text" id="state" placeholder="State" />
+      <input type="text" id="country" placeholder="Country" />
+      <input type="number" id="pincode" placeholder="Pincode" />
+      <input type="number" id="salary" placeholder="Salary" />
+      <button class="btn" onclick="updateEmployee()">Submit Update</button>
+    </div>
+
+    <div id="updatedEmployee" style="margin-top: 20px; background: #f8f8f8; padding: 15px; border-radius: 5px;"></div>
+
+    <button class="btn" onclick="goBack()" style="margin-top: 20px;">Back to Dashboard</button>
+    <button class="btn" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('jwtToken');
+    const baseURL = 'http://localhost:8000';
+
+    function loadEmployee() {
+      const id = document.getElementById('empId').value;
+      fetch(baseURL + '/employee/' + id, {
+        headers: { Authorization: 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(emp => {
+        document.getElementById('formSection').style.display = 'block';
+        document.getElementById('name').value = emp.name;
+        document.getElementById('email').value = emp.email;
+        document.getElementById('mobileNo').value = emp.mobileNo;
+        document.getElementById('city').value = emp.address?.city;
+        document.getElementById('state').value = emp.address?.state;
+        document.getElementById('country').value = emp.address?.country;
+        document.getElementById('pincode').value = emp.address?.pincode;
+        document.getElementById('salary').value = emp.salary?.salary;
+      })
+      .catch(() => alert('Employee not found'));
+    }
+
+    function updateEmployee() {
+      const id = document.getElementById('empId').value;
+      const updated = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        mobileNo: document.getElementById('mobileNo').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        country: document.getElementById('country').value,
+        pincode: document.getElementById('pincode').value,
+        salary: document.getElementById('salary').value
+      };
+
+      fetch(baseURL + '/employee/edit/' + id, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token
+        },
+        body: JSON.stringify(updated)
+      })
+      .then(res => {
+        if (res.ok) {
+          return res.json();
+        } else {
+          alert('Update failed');
+          throw new Error('Update failed');
+        }
+      })
+      .then(data => {
+        // Hide everything and show updated data
+        document.querySelector('.container').innerHTML = '';
+        displayUpdatedEmployee(data);
+      })
+      .catch(() => alert('Error updating employee'));
+    }
+
+    function displayUpdatedEmployee(employee) {
+      const container = document.querySelector('.container');
+      container.innerHTML = `
+        <h2>Updated Employee Details</h2>
+        <div style="background: #f8f8f8; padding: 20px; border-radius: 8px;">
+          <p><strong>ID:</strong> ${employee.id}</p>
+          <p><strong>Name:</strong> ${employee.name}</p>
+          <p><strong>Email:</strong> ${employee.email}</p>
+          <p><strong>Mobile No:</strong> ${employee.mobileNo}</p>
+          <p><strong>City:</strong> ${employee.address?.city}</p>
+          <p><strong>State:</strong> ${employee.address?.state}</p>
+          <p><strong>Country:</strong> ${employee.address?.country}</p>
+          <p><strong>Pincode:</strong> ${employee.address?.pincode}</p>
+          <p><strong>Salary:</strong> ${employee.salary?.salary}</p>
+        </div>
+        <div style="margin-top: 20px;">
+          <button class="btn" onclick="editAgain('${employee.id}')">Edit Again</button>
+          <button class="btn" onclick="goBack()">Back to Dashboard</button>
+          <button class="btn" onclick="logout()">Logout</button>
+        </div>
+      `;
+    }
+
+    function editAgain(id) {
+      // Rebuild the form and refill employee data
+      document.querySelector('.container').innerHTML = `
+        <h2>Update Employee</h2>
+        <input type="text" id="empId" value="${id}" disabled />
+        <button class="btn" onclick="loadEmployee()">Reload Employee</button>
+
+        <div id="formSection" style="display:none; margin-top:20px;">
+          <input type="text" id="name" placeholder="Name" />
+          <input type="email" id="email" placeholder="Email" />
+          <input type="number" id="mobileNo" placeholder="Mobile No" />
+          <input type="text" id="city" placeholder="City" />
+          <input type="text" id="state" placeholder="State" />
+          <input type="text" id="country" placeholder="Country" />
+          <input type="number" id="pincode" placeholder="Pincode" />
+          <input type="number" id="salary" placeholder="Salary" />
+          <button class="btn" onclick="updateEmployee()">Submit Update</button>
+        </div>
+
+        <div id="updatedEmployee" style="margin-top: 20px;"></div>
+        <button class="btn" onclick="goBack()">Back to Dashboard</button>
+        <button class="btn" onclick="logout()">Logout</button>
+      `;
+      setTimeout(() => {
+        loadEmployee();
+      }, 100);
+    }
+
+    function goBack() {
+      window.location.href = 'dashboard.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('jwtToken');
+      window.location.href = 'login.html'; // or your login route
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>All Employees</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    *{
+        margin: 20px;
+
+    }
+   body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  padding: 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.employee-card {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px 0;
+  background-color: #f9f9f9;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>All Employees</h2>
+    <div id="employeeList"></div>
+    <button onclick="goBack()">Back to Dashboard</button>
+  </div>
+  <script>
+    const token = localStorage.getItem('jwtToken');
+    const baseURL = 'http://localhost:8000';
+
+    fetch(baseURL + '/employee/viewAll', {
+      headers: { Authorization: 'Bearer ' + token }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById('employeeList');
+      list.innerHTML = '';
+      data.forEach(emp => {
+        list.innerHTML += `
+          <div class="employee-card">
+            <p><strong>ID:</strong> ${emp.id}</p>
+            <p><strong>Name:</strong> ${emp.name}</p>
+            <p><strong>Email:</strong> ${emp.email}</p>
+            <p><strong>Mobile:</strong> ${emp.mobileNo}</p>
+            <p><strong>City:</strong> ${emp.address?.city || 'N/A'}</p>
+            <p><strong>State:</strong> ${emp.address?.state || 'N/A'}</p>
+            <p><strong>Country:</strong> ${emp.address?.country || 'N/A'}</p>
+            <p><strong>Pincode:</strong> ${emp.address?.pincode || 'N/A'}</p>
+            <p><strong>Salary:</strong> ${emp.salary?.salary || 'N/A'}</p>
+          </div>`;
+      });
+    })
+    .catch(err => console.error(err));
+
+    function goBack() {
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>
